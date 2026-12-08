@@ -1,0 +1,9 @@
+{
+  "name": "practica-5-3-ia-iot",
+  "private": true,
+  "type": "module",
+  "description": "Práctica 5.3 · Control por voz con IA (Groq / Gemini) -> propuesta validada -> REST/WSS",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs && cd backend && python3 -m pytest -q"
+  }
+}
