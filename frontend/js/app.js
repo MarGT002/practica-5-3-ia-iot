@@ -361,8 +361,10 @@ function onWsMessage(m) {
 function setEsp(online) {
   if (typeof online !== 'boolean') return;
   espOnline = online;
-  ui.chip('chip-esp', online ? 'bad' : 'ok', online ? 'EN LÍNEA' : 'Desconectado',
-    online ? 'El microcontrolador de esta unidad está conectado: la práctica no debe mover hardware' : 'Sin hardware conectado (correcto para la práctica)');
+  const hw = CONFIG.ALLOW_HARDWARE;
+  ui.chip('chip-esp', online ? (hw ? 'ok' : 'bad') : (hw ? 'off' : 'ok'), online ? 'EN LÍNEA' : 'Desconectado',
+    online ? (hw ? 'El microcontrolador está conectado: las órdenes confirmadas mueven el carrito real' : 'El microcontrolador de esta unidad está conectado: la práctica no debe mover hardware')
+      : (hw ? 'El carrito real no está conectado' : 'Sin hardware conectado (correcto para la práctica)'));
   if (online && controller.armed && !CONFIG.ALLOW_HARDWARE) controller.fault('El ESP8266 de esta unidad se conectó: envío bloqueado (práctica sin hardware)');
   paintButtons();
 }

@@ -8,7 +8,7 @@ Aplicación web independiente que captura una orden de voz en español, la manda
 
 Autor: **Mario García Terrazas** · Instituto Tecnológico de Pachuca · 2026
 
-> El vehículo físico se mantiene desconectado. Si el ESP8266 de la unidad está en línea, la página no deja habilitar el envío real (`ALLOW_HARDWARE: false`).
+> `ALLOW_HARDWARE` está en `true`: con el ESP8266 en línea, el envío real mueve el carrito físico. Con `false` se vuelve al modo de la práctica, que no deja habilitar el envío si el ESP está en línea.
 
 ---
 
@@ -250,7 +250,7 @@ Pruebas funcionales realizadas en local contra la API principal real y un provee
 - [x] Modo local por defecto; envío real solo con armado explícito y con API, WSS y unidad verificados.
 - [x] DETENER directo sin IA; los fallos desarman; nunca se reenvía automáticamente.
 - [x] Sin `innerHTML` con datos remotos; CSP estricta en la página.
-- [x] Hardware desconectado: no se arma si el ESP8266 de la unidad está en línea.
+- [x] Con `ALLOW_HARDWARE: false` no se arma si el ESP8266 está en línea (actualmente en `true` para usar el carrito real).
 
 ## 9. Limitaciones
 

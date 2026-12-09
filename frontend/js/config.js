@@ -52,8 +52,9 @@ export const CONFIG = Object.freeze({
   HEALTH_INTERVAL_MS: 20000,
   EVENT_WAIT_MS: 3000,
 
-  // Seguridad de la práctica: NO se conecta hardware. Si el ESP8266 de la unidad está en línea no se permite armar.
-  ALLOW_HARDWARE: false,
+  // Vehículo físico: true = se puede armar aunque el ESP8266 de la unidad esté en línea (el carrito real se mueve).
+  // Con false se vuelve al modo de la práctica: si el ESP está en línea no se permite armar.
+  ALLOW_HARDWARE: true,
 
   WS: Object.freeze({ BACKOFF_MS: [1000, 2000, 4000, 8000, 16000], MAX_ATTEMPTS: 5 }),
 
