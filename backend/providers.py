@@ -83,7 +83,7 @@ class GroqProvider:
     def __init__(self) -> None:
         self.key = os.getenv("GROQ_API_KEY", "").strip()
         self.stt_model = os.getenv("GROQ_STT_MODEL", "whisper-large-v3-turbo").strip()
-        self.chat_model = os.getenv("GROQ_CHAT_MODEL", "llama-3.3-70b-versatile").strip()
+        self.chat_model = os.getenv("GROQ_CHAT_MODEL", "openai/gpt-oss-120b").strip()
 
     @property
     def configurado(self) -> bool:

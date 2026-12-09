@@ -154,8 +154,9 @@ Ninguno de los dos requiere tarjeta. Los límites del plan gratuito cambian con 
    ```
    GROQ_API_KEY=tu_clave
    GROQ_STT_MODEL=whisper-large-v3-turbo
-   GROQ_CHAT_MODEL=llama-3.3-70b-versatile
+   GROQ_CHAT_MODEL=openai/gpt-oss-120b
    ```
+   El modelo `llama-3.3-70b-versatile` fue retirado por Groq el 16/08/2026; su reemplazo recomendado es `openai/gpt-oss-120b`.
    Groq transcribe con Whisper (`audio.transcriptions.create`, idioma `es`) y luego interpreta con un modelo de chat en modo JSON (`response_format={"type":"json_object"}`, `temperature=0`). Si el modelo de chat ya no existe en tu cuenta, cambia `GROQ_CHAT_MODEL` por uno que sí aparezca en la consola.
 
 ### Google Gemini
