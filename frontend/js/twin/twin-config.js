@@ -34,7 +34,17 @@ export const TWIN_CONFIG = Object.freeze({
     BUCKET_DEG: -35,
 
     HORN_MS: 1000,
-    DEMO_VISUAL_MS: 4000          // representación de la demo interna del carrito
+    // Demo interna del carrito (código 13), según la observó el autor en su carrito real:
+    // avanza (~5–8 cm) y regresa; gira a la izquierda y a la derecha; cabina a la izquierda y a la derecha;
+    // sube y baja el brazo. Todo regresa a la posición original; no usa luces ni bocina.
+    // Las duraciones son estimadas (se ajustan cronometrando el carrito).
+    DEMO_SEQUENCE: Object.freeze([
+      ['AVANZAR', 1100], ['RETROCEDER', 1100],
+      ['GIRAR_IZQUIERDA', 1000], ['GIRAR_DERECHA', 1000],
+      ['ABRIR_PALA', 1000], ['CERRAR_PALA', 1000],
+      ['SUBIR_BRAZO', 1000], ['BAJAR_BRAZO', 1000]
+    ]),
+    DEMO_PAUSE_MS: 250
   }),
 
   // Códigos reales del catálogo (GET /vehiculos/{id}/comandos) -> nombre. El firmware decide por código.

@@ -8,6 +8,7 @@
  *   - Orugas con cinemática diferencial: v = (vR + vL)/2 y ω = (vR − vL)/separación.
  *   - Plataforma: giro libre alrededor del eje vertical.
  *   - Brazo: CÍCLICO entre BOOM_MIN y BOOM_MAX (mecanismo de manivela del carrito real).
+ *   - DEMO (código 13): reproduce la rutina interna del carrito (DEMO_SEQUENCE) y regresa a la pose original.
  * Todo es POSE ESTIMADA: el carrito no reporta posición ni ángulos.
  */
 const MOVES = Object.freeze(['AVANZAR', 'RETROCEDER', 'GIRAR_IZQUIERDA', 'GIRAR_DERECHA', 'SUBIR_BRAZO', 'BAJAR_BRAZO', 'ABRIR_PALA', 'CERRAR_PALA']);
@@ -20,7 +21,7 @@ export class TwinMotion {
   #c;
   #until = new Map();       // nombre -> fin del pulso (ms)
   #hornUntil = 0;
-  #demoUntil = 0;
+  #demo = null;              // { start, plan: [{ name, from, to }], end }
   #last = null;
 
   constructor(motionCfg) {
@@ -58,14 +59,14 @@ export class TwinMotion {
     else if (name === 'LUCES') this.state.lights = !this.state.lights;
     else if (name === 'ENCENDER') this.state.power = !this.state.power;
     else if (name === 'BOCINA') this.#hornUntil = now + Math.max(dur, this.#c.HORN_MS);
-    else if (name === 'DEMO') this.#demoUntil = now + this.#c.DEMO_VISUAL_MS;
+    else if (name === 'DEMO') this.#startDemo(now);
     return true;
   }
 
   /** STOP: libera todas las salidas y la representación de la demo. */
   stop() {
     this.#until.clear();
-    this.#demoUntil = 0;
+    this.#demo = null;
     Object.assign(this.state, { v: 0, w: 0, vL: 0, vR: 0, active: [], demo: false, demoT: 0 });
   }
 
@@ -78,7 +79,14 @@ export class TwinMotion {
     const c = this.#c;
     const s = this.state;
     for (const [n, t] of this.#until) if (now >= t) this.#until.delete(n);
-    const on = (n) => (this.#until.has(n) ? 1 : 0);
+    if (this.#demo && now >= this.#demo.end) {
+      // La rutina del carrito termina donde empezó: se corrige el error de muestreo por cuadro (sin deriva)
+      if (!this.#demo.mixed) Object.assign(this.state, this.#demo.pose);
+      this.#demo = null;
+    }
+    if (this.#demo && this.#until.size) this.#demo.mixed = true;
+    const demoStep = this.#demo?.plan.find((p) => now >= p.from && now < p.to)?.name ?? null;
+    const on = (n) => (this.#until.has(n) || demoStep === n ? 1 : 0);
 
     // Orugas: velocidad de cada lado
     const vt = (c.TURN_DEG_S * RAD * c.TRACK_GAUGE_M) / 2;          // velocidad de oruga para girar sobre su eje
@@ -108,17 +116,29 @@ export class TwinMotion {
     }
 
     s.horn = now < this.#hornUntil;
-    s.demo = now < this.#demoUntil;
-    s.demoT = s.demo ? 1 - (this.#demoUntil - now) / c.DEMO_VISUAL_MS : 0;
-    s.active = [...this.#until.keys()];
+    s.demo = Boolean(this.#demo);
+    s.demoT = s.demo ? (now - this.#demo.start) / (this.#demo.end - this.#demo.start) : 0;
+    s.active = [...new Set([...this.#until.keys(), ...(demoStep ? [demoStep] : [])])];
     return s;
+  }
+
+  #startDemo(now) {
+    const c = this.#c;
+    let t = now;
+    const plan = c.DEMO_SEQUENCE.map(([name, ms]) => {
+      const p = { name, from: t, to: t + ms };
+      t += ms + c.DEMO_PAUSE_MS;
+      return p;
+    });
+    const { x, z, heading, cabin, boom, boomPhase } = this.state;
+    this.#demo = { start: now, plan, end: t, mixed: this.#until.size > 0, pose: { x, z, heading, cabin, boom, boomPhase } };
   }
 
   /** Reinicio VISUAL (no afecta al vehículo real). */
   reset() {
     this.#until.clear();
     this.#hornUntil = 0;
-    this.#demoUntil = 0;
+    this.#demo = null;
     this.state = TwinMotion.initial(this.#c);
   }
 }

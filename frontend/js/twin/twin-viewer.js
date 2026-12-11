@@ -245,8 +245,7 @@ class TwinViewer {
     const s = this.sync.step(now);
     const dt = this.#lastFrame === null ? 0 : Math.min(0.1, (now - this.#lastFrame) / 1000);
     this.#lastFrame = now;
-    const extra = s.demo ? { sway: Math.sin(s.demoT * Math.PI * 6) * 0.35, bob: Math.sin(s.demoT * Math.PI * 4) * 0.12 } : {};
-    this.#model.setPose(s, now, extra);
+    this.#model.setPose(s, now);
     this.#horn(s, dt);
     if (!this.#lastTrail || Math.hypot(s.x - this.#lastTrail.x, s.z - this.#lastTrail.z) > 0.003) this.#addTrail(s.x, s.z);
     const { camera, controls, renderer, scene, sun } = this.#three;
@@ -270,7 +269,7 @@ class TwinViewer {
       this.#fpsT = now;
       this.#paintInfo('fps');
     }
-    const act = [...s.active.map((n) => L[n] ?? n), s.horn && 'Bocina', s.demo && 'Demo', s.lights && 'Luces', s.power && 'Motor'].filter(Boolean).join(' · ');
+    const act = [s.demo && 'Demo', ...s.active.map((n) => L[n] ?? n), s.horn && 'Bocina', s.lights && 'Luces', s.power && 'Motor'].filter(Boolean).join(' · ');
     if (this.#ui.active.textContent !== act) this.#ui.active.textContent = act;
   }
 
