@@ -49,9 +49,15 @@ class TwinViewer {
     if (!this.#three) return;
     const { camera, controls } = this.#three;
     const s = this.sync.state;
-    const k = camera.aspect > 1.8 ? 1.35 : 1;          // panel ancho y bajo: un poco más lejos para que quepa el brazo
     controls.target.set(s.x, 0.03, s.z + 0.02);
-    camera.position.set(s.x + 0.15 * k, 0.1 * k, s.z + 0.15 * k);
+    if (camera.aspect > 2.6) {                                                             // franja muy ancha y baja (teléfono)
+      controls.target.set(s.x - 0.02, 0.05, s.z + 0.02);
+      camera.position.set(s.x + 0.11, 0.07, s.z + 0.16);
+    }
+    else {
+      const k = camera.aspect > 1.8 ? 1.35 : 1;          // panel ancho y bajo: un poco más lejos para que quepa el brazo
+      camera.position.set(s.x + 0.15 * k, 0.1 * k, s.z + 0.15 * k);
+    }
     controls.update();
   }
 
@@ -222,11 +228,13 @@ class TwinViewer {
 
   #resize() {
     const { renderer, camera } = this.#three;
+    const wide = camera.aspect > 2.6;
     const w = Math.max(1, this.#ui.stage.clientWidth);
     const h = Math.max(1, this.#ui.stage.clientHeight);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (this.#model && wide !== camera.aspect > 2.6) this.resetView();   // cambió de franja a panel normal (o al revés)
   }
 
   /** Un solo bucle requestAnimationFrame; se pausa cuando el panel no está a la vista. */

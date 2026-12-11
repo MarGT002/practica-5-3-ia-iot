@@ -26,9 +26,12 @@
 .twin-loading[data-err="true"] { color: var(--bad, #ef4444); }
 .twin-foot { position: absolute; left: 8px; right: 8px; bottom: 6px; margin: 0; font: 500 .66rem var(--font-mono, monospace); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 @media (max-width: 575.98px) {
-  .twin-btn { width: 30px; height: 30px; font-size: .85rem; }
-  .twin-stop { width: 30px; padding: 0; }
+  .twin-tools { top: 5px; right: 5px; gap: 3px; }
+  .twin-btn { width: 27px; height: 27px; font-size: .78rem; border-radius: 7px; }
+  .twin-stop { width: 27px; padding: 0; }
   .twin-stop span { display: none; }
-  .twin-hud { top: 40px; }
-  .twin-tag { font-size: .58rem; padding: 1px 6px; }
+  .twin-hud { top: 6px; left: 6px; right: 160px; gap: 3px; }
+  .twin-tag { font-size: .52rem; padding: 1px 5px; }
+  .twin-active { display: none; }
+  .twin-foot { font-size: .58rem; bottom: 3px; }
 }
