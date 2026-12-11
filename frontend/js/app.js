@@ -9,6 +9,9 @@ import * as ui from './ui.js';
 import { initTheme } from './theme.js';
 import { integrated, goLogin, pickUnit, savePreferredUnit, onSharedLogout } from './site-session.js';
 
+import { mountTwin, MODES } from './twin/twin-viewer.js';
+
+let twin = null;   // gemelo digital 3D (práctica 5.4): DEMO = órdenes simuladas, REAL = eventos WSS
 /**
  * Orquestación: micrófono → servicio de IA (propone) → controlador (valida y pide confirmación) → REST → WSS.
  * Las reglas viven en el controlador (sin DOM); aquí solo se conectan las piezas.
@@ -59,6 +62,7 @@ onSharedLogout(() => { controller.fault('Sesión cerrada en otra pestaña', { tr
 
 // ---------------------------------------------------------------- arranque
 initTheme();
+twin = mountTwin(document.getElementById('twin'), { mode: MODES.DEMO, onStop: () => document.getElementById('btn-stop').click() });
 ui.initTabs();
 ui.initUserMenu();
 fillProviders();
@@ -186,6 +190,7 @@ function reject(motivo, transcripcion) {
 
 // ---------------------------------------------------------------- eventos del controlador
 function onControllerEvent(type, d) {
+  twinHook(type, d);
   switch (type) {
     case 'state':
       ui.modeBadge(d.state, controller.armed);
@@ -315,6 +320,7 @@ function drawWave() {
 
 // ---------------------------------------------------------------- WSS
 function onWsStatus(status, prev, reason) {
+  twin?.connection(status === 'ONLINE');
   const map = { ONLINE: ['ok', 'En línea'], CONNECTING: ['wait', 'Conectando'], RETRY: ['wait', 'Reintentando'], FAILED: ['bad', 'Falló'], OFFLINE: ['off', 'Desconectado'] };
   const [s, txt] = map[status] ?? ['off', status];
   ui.chip('chip-ws', s, txt, reason || undefined);
@@ -325,6 +331,7 @@ function onWsStatus(status, prev, reason) {
 }
 
 function onWsMessage(m) {
+  twin?.wss(m);
   const hora = typeof m.timestamp === 'string' ? new Date(m.timestamp).toLocaleTimeString('es-MX', { hour12: false }) : '';
   switch (m.tipo) {
     case 'estado':
@@ -461,6 +468,7 @@ async function afterLogin() {
 }
 
 async function selectUnit(id) {
+  twin?.setVehicle(id);
   if (controller.armed) controller.desarmar('Cambio de unidad: envío deshabilitado');
   controller.cancelar('Cambio de unidad');
   pendingEvents.length = 0;
@@ -625,4 +633,11 @@ function bindUi() {
     if (controller.armed) controller.fault('Se perdió la conexión de red (no se puede afirmar un DETENER remoto)', { tryStop: false });
   });
   window.addEventListener('online', () => { ui.log('info', 'Red restablecida. El envío sigue deshabilitado hasta rearmar.'); checkHealth(); });
+}
+
+/** Gemelo 3D: en modo local las órdenes simuladas lo mueven (DEMO); con envío real solo los eventos WSS (REAL). */
+function twinHook(type, d) {
+  if (!twin) return;
+  if (type === 'request' && d.simulated) twin.local(d.name);
+  if (type === 'state' || type === 'armed') twin.setMode(controller.armed ? MODES.REAL : MODES.DEMO);
 }

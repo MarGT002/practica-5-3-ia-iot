@@ -12,6 +12,16 @@ Autor: **Mario García Terrazas** · Instituto Tecnológico de Pachuca · 2026
 
 ---
 
+## Gemelo digital 3D (práctica 5.4)
+
+La columna lateral muestra el modelo 3D articulado de la excavadora 970. Usa los mismos módulos `twin/` y el mismo `models/excavadora_970.glb` que CONTROL:
+
+- **Modo local:** las órdenes simuladas mueven el modelo (DEMO).
+- **Envío real:** solo los eventos WSS válidos lo mueven (REAL).
+- **Pérdida de WSS:** el modelo se detiene y la pose se marca como desconocida.
+
+La documentación completa está en el README de CONTROL, rama `practica-5-4-gemelo-digital`.
+
 ## 1. Arquitectura
 
 ```
