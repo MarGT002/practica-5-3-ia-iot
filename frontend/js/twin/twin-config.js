@@ -13,7 +13,7 @@ export const TWIN_CONFIG = Object.freeze({
     // (1000 ms si no viene; ENCENDER 1000, DEMO 1500) o hasta DETENER.
     DEFAULT_MS: 1000,
     DEFAULT_MS_BY: Object.freeze({ ENCENDER: 1000, DEMO: 1500 }),
-    MAX_MS: 3000,                 // duración máxima autorizada de un pulso (no se prolonga más aunque no llegue STOP)
+    MAX_MS: 10000,                // duración máxima autorizada de un pulso (no se prolonga más aunque no llegue STOP)
 
     // Orugas (cinemática diferencial: v = (vR + vL) / 2, ω = (vR − vL) / separación)
     TRACK_GAUGE_M: 0.037,         // separación entre centros de oruga (medida)

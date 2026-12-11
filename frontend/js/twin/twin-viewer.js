@@ -49,8 +49,9 @@ class TwinViewer {
     if (!this.#three) return;
     const { camera, controls } = this.#three;
     const s = this.sync.state;
+    const k = camera.aspect > 1.8 ? 1.35 : 1;          // panel ancho y bajo: un poco más lejos para que quepa el brazo
     controls.target.set(s.x, 0.03, s.z + 0.02);
-    camera.position.set(s.x + 0.15, 0.1, s.z + 0.15);
+    camera.position.set(s.x + 0.15 * k, 0.1 * k, s.z + 0.15 * k);
     controls.update();
   }
 
